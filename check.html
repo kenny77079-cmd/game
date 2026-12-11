@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>素材檢查</title>
+<style>body{background:#14100c;color:#f3e6c8;font-family:sans-serif;margin:0;padding:16px}h2{margin:0 0 6px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #3a2e22;padding:6px 4px;text-align:left}.ok{color:#8be38b}.bad{color:#ff7a6a;font-weight:bold}#sum{margin:10px 0;font-size:17px}</style></head><body>
+<h2>神域之門・素材檔檢查</h2><div id="sum">讀取 index.html 清單中…</div><table><thead><tr><th>檔案</th><th>應有大小</th><th>伺服器</th><th>結果</th></tr></thead><tbody id="tb"></tbody></table>
+<script>
+(async function(){const S=document.getElementById('sum'),T=document.getElementById('tb');
+ try{const h=await (await fetch('index.html?chk='+Date.now(),{cache:'no-store'})).text();const m=h.match(/PARTS=(\[.*?\]),TOTAL=(\d+)/);if(!m){S.textContent='index.html 裡找不到 PARTS 清單';return}
+  const P=JSON.parse(m[1]);let bad=0,done=0;S.textContent='檢查 '+P.length+' 個檔案中…';
+  await Promise.all(P.map(async([u,n],i)=>{const f=u.split('?')[0],tr=document.createElement('tr');tr.innerHTML='<td>'+f+'</td><td>'+n.toLocaleString()+'</td><td>…</td><td>…</td>';T.appendChild(tr);let got='',res='';
+   try{let r=await fetch(f+'?chk='+Date.now(),{method:'HEAD',cache:'no-store'});if(!r.ok){got='HTTP '+r.status;res='bad'}else{let L=+r.headers.get('content-length');if(!L){r=await fetch(f+'?chk='+Date.now(),{cache:'no-store'});L=(await r.arrayBuffer()).byteLength}got=L.toLocaleString();res=L===n?'ok':'bad'}}catch(e){got='連線失敗';res='bad'}
+   if(res==='bad')bad++;tr.children[2].textContent=got;tr.children[3].innerHTML=res==='ok'?'<span class="ok">✔ 正確</span>':'<span class="bad">✘ 有問題</span>';done++;S.textContent='已檢查 '+done+'／'+P.length}));
+  S.innerHTML=bad?'<span class="bad">有 '+bad+' 個檔案有問題，請重新上傳標紅的檔案</span>':'<span class="ok">全部 '+P.length+' 個檔案都正確 ✔</span>'}catch(e){S.textContent='檢查失敗：'+e.message}})();
+</script></body></html>
